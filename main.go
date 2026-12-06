@@ -1,4 +1,4 @@
-//go:generate goversioninfo
+//go:generate go-winres make --arch amd64
 package main
 
 import (

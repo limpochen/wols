@@ -1,0 +1,38 @@
+{
+  "RT_GROUP_ICON": {
+    "APP": {
+      "0000": "icon.ico"
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": "wols.exe.manifest"
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "0.5.0.0",
+          "product_version": "0.5.0.0"
+        },
+        "info": {
+          "0409": {
+            "Comments": "",
+            "CompanyName": "",
+            "FileDescription": "Wake-On-Lan Integrated service tool",
+            "FileVersion": "0.5.0",
+            "InternalName": "wols",
+            "LegalCopyright": "Copyright (C) 2023 limpo@live.com",
+            "LegalTrademarks": "Limpo",
+            "OriginalFilename": "wols.exe",
+            "PrivateBuild": "20230801",
+            "ProductName": "ShutMe Helper",
+            "ProductVersion": "v0.5.0",
+            "SpecialBuild": "20230801"
+          }
+        }
+      }
+    }
+  }
+}
