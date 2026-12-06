@@ -37,7 +37,7 @@ func WEBServ(ch chan string) {
 		llog.Error("Web service: " + err.Error())
 		ch <- "error"
 	} else {
-		// 正常返回时 err 为 nil；只有 ErrServerClosed 才有内容可打印
+		// err is nil on a normal return; only ErrServerClosed carries a message worth logging
 		if err != nil {
 			llog.Info("Web service shutdown: " + err.Error())
 		} else {

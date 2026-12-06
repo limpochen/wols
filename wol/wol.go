@@ -11,7 +11,7 @@ import (
 
 func WOLServ(ch chan string) {
 
-	//设置UDP监听地址
+	// Resolve the UDP listen address
 	addr, err := net.ResolveUDPAddr("udp", fmt.Sprintf(":%d", config.Cfg.Wols.WolsPort))
 	if err != nil {
 		llog.Error(err.Error())
@@ -19,7 +19,7 @@ func WOLServ(ch chan string) {
 		return
 	}
 
-	//开始UDP监听
+	// Start the UDP listener
 	conn, err := net.ListenUDP("udp", addr)
 	if err != nil {
 		llog.Error(err.Error())
@@ -30,7 +30,7 @@ func WOLServ(ch chan string) {
 
 	ch <- "ok"
 
-	//接收UDP数据
+	// Receive UDP data
 	RCount := 0
 	LastTime := time.Now()
 	var LastMac nic.HardwareAddrFixed

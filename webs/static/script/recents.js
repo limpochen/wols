@@ -1,5 +1,5 @@
 var recents = {
-    recents: null, //json 格式
+    recents: null, // JSON data
 
     Load: function () {
         this.getRecents();
@@ -28,7 +28,7 @@ var recents = {
         })
     },
 
-    // todo: 返回需判断是否读取成功
+    // TODO: check whether the response was read successfully
     getRecents: function () {
         $.ajax({
             async: false, // todo

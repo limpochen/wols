@@ -14,7 +14,7 @@ type auth struct {
 }
 
 func (a *auth) isBcryptHash() bool {
-	// bcrypt加密后的文本以$2a$开头，后面跟着一串字符
+	// A bcrypt hash starts with $2a$ followed by the cost and the hash body
 	pattern := `^\$2a\$[0-9]{1,2}\$[A-Za-z0-9./]{53}$`
 	matched, err := regexp.MatchString(pattern, a.Password)
 	if err != nil {
@@ -25,8 +25,8 @@ func (a *auth) isBcryptHash() bool {
 }
 
 func (a *auth) encodePassword() string {
-	hash, _ := bcrypt.GenerateFromPassword([]byte(a.Password), bcrypt.DefaultCost) //加密处理
-	encodePWD := string(hash)                                                      // 保存在数据库的密码，虽然每次生成都不同，只需保存一份即可
+	hash, _ := bcrypt.GenerateFromPassword([]byte(a.Password), bcrypt.DefaultCost) // encode the password
+	encodePWD := string(hash)                                                      // password stored in the config; each hash differs, but only one is needed
 	return encodePWD
 }
 

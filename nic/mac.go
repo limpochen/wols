@@ -8,7 +8,7 @@ import (
 
 const HwAddrFixedLen = 6
 
-// MAC 网络地址 6 个字节
+// HardwareAddrFixed is a 6-byte MAC network address
 type HardwareAddrFixed [6]byte
 
 func (mac HardwareAddrFixed) String() string {
@@ -26,9 +26,9 @@ func (mac HardwareAddrFixed) String() string {
 	return string(buf)
 }
 
-// 函数：转换文本为MAC地址
-// 参数：含有MAC地址的文本
-// 返回：6字节MAC地址
+// StringToMAC converts a text representation into a MAC address.
+// strMAC is the text containing the MAC address.
+// It returns the 6-byte MAC address.
 func StringToMAC(strMAC string) (mac HardwareAddrFixed, err error) {
 	var reMAC *regexp.Regexp
 	var ui int

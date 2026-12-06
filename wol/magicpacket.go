@@ -11,23 +11,24 @@ import (
 
 const MagicPacketLen = 102
 
-// 唤醒魔术包，含6字节头部，16次重复 MAC 网络地址
+// magicPacket is a wake-on-LAN packet: a 6-byte header followed by
+// the MAC address repeated 16 times
 type magicPacket struct {
 	Header  [6]byte
 	Payload [16]nic.HardwareAddrFixed
 }
 
-// 函数：生成魔术包
-// 参数：网卡MAC地址
-// 返回：魔术包结构体
+// genMagicPacket builds a magic packet from a NIC MAC address.
+// mac is the NIC MAC address.
+// It returns the magic packet struct.
 func genMagicPacket(mac nic.HardwareAddrFixed) (packet magicPacket) {
 
-	// 生成6个字节头部
+	// Build the 6-byte header
 	for idx := range packet.Header {
 		packet.Header[idx] = 0xFF
 	}
 
-	// 填充16遍MAC地址
+	// Fill the payload with 16 copies of the MAC address
 	for idx := range packet.Payload {
 		packet.Payload[idx] = mac
 	}
@@ -77,9 +78,8 @@ func BroadcastMagicPack(hwAddr nic.HardwareAddrFixed, desc string) {
 	}
 }
 
-// 从魔术包中提取硬件MAC地址
-// 参数：魔术包结构体
-// 返回：硬件MAC地址
+// GetMac extracts the hardware MAC address from a magic packet.
+// It returns the hardware MAC address.
 func (packet magicPacket) GetMac() (mac nic.HardwareAddrFixed, err error) {
 	for idx := range packet.Header {
 		if packet.Header[idx] != 0xFF {
@@ -122,7 +122,7 @@ func GetMagicPacketMacFromBuffer(buf []byte) *nic.HardwareAddrFixed {
 		PayloadWrong := false
 		mac_all_f := 0
 		mac_all_z := 0
-		// 校验头部
+		// Validate the header
 		for i := 0; i < 6; i++ {
 			if buf[idx+i] != 0xff {
 				break
@@ -135,7 +135,7 @@ func GetMagicPacketMacFromBuffer(buf []byte) *nic.HardwareAddrFixed {
 			continue
 		}
 
-		// 头部命中，检验并提取16次MAC的第1次
+		// Header matched: validate and extract the first of the 16 MAC copies
 		for i := 0; i < nic.HwAddrFixedLen; i++ {
 			mac[i] = buf[idx+i+6]
 			switch buf[idx+i+6] {
@@ -145,22 +145,22 @@ func GetMagicPacketMacFromBuffer(buf []byte) *nic.HardwareAddrFixed {
 				mac_all_z++
 			}
 		}
-		// 判断取得的 MAC 是否全 0xFF 或全 0
+		// Skip MAC addresses that are all 0xFF or all zero
 		if mac_all_f == nic.HwAddrFixedLen || mac_all_z == nic.HwAddrFixedLen {
 			continue
 		}
 
-		// MAC 校验
+		// Validate the MAC address
 		checkOK = false
 		for i := 0; i < nic.HwAddrFixedLen; i++ {
-			// 校验15次
+			// Compare against the remaining 15 copies
 			for j := 1; j < 16; j++ {
 				if buf[idx+i+6] != buf[idx+i+j*nic.HwAddrFixedLen+6] {
 					PayloadWrong = true
 					break
 				}
 			}
-			// 主体校验失败，继续下次循环
+			// Payload validation failed; continue with the next offset
 			if PayloadWrong {
 				break
 			}
@@ -169,7 +169,7 @@ func GetMagicPacketMacFromBuffer(buf []byte) *nic.HardwareAddrFixed {
 				checkOK = true
 			}
 		}
-		// 主体校验失败，继续下次循环
+		// Payload validation failed; continue with the next offset
 		if PayloadWrong {
 			continue
 		}
