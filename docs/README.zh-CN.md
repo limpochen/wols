@@ -2,14 +2,9 @@
 
 局域网 Wake-On-LAN 工具。转发 WOL 魔术包，并提供一个小网页用于发送唤醒包。
 
+把它跑在一台常开、且与目标机处于同一广播域的机器上。它从 UDP `WolsPort` 收取魔术包并在本地重新广播；网页是发送魔术包的另一种方式。
+
 [English](../README.md)
-
-## 编译
-
-需要 Go 1.20 或更高版本。
-
-- Windows：运行 `build-win.bat`，输出 `build\wols.exe`
-- Linux：运行 `build-linux.bat`，输出 `build/wols`
 
 ## 用法
 
@@ -48,6 +43,7 @@ wols -hwaddr AA-BB-CC-DD-EE-FF
 | `[Wols] EnableWols` | true | 启用 WOL 转发服务。 |
 | `[Wols] WolsPort` | 12307 | WOL 转发服务监听的 UDP 端口。 |
 | `[Webs] EnableWebs` | true | 启用网页服务。 |
+| `[Webs] WebsAddr` | 127.0.0.1 | 网页服务监听的地址。设为 `0.0.0.0` 可监听所有网卡。 |
 | `[Webs] WebsPort` | 7077 | 网页服务监听的 TCP 端口。 |
 
 路径分隔符可用 `/` 或 `\\`。生成的样例默认开启认证，用户名为 `admin`，密码为 `admin`，首次加载时会转为哈希。
@@ -56,7 +52,7 @@ wols -hwaddr AA-BB-CC-DD-EE-FF
 
 **WOL 转发** — 监听 `WolsPort`。收到魔术包后，通过每个 IPv4 网卡向 `BroadcastPort` 广播 `BroadcastCycle` 次。500 毫秒内重复的同一 MAC 会被忽略。
 
-**网页服务** — 打开 `http://127.0.0.1:<WebsPort>/`，输入 MAC 点 Send 即可唤醒。最近列表保留 255 个地址，带发送次数和备注。
+**网页服务** — 打开 `http://<主机>:<WebsPort>/`，输入 MAC 点 Send 即可唤醒。最近列表保留 255 个地址，带发送次数和备注。
 
 **HTTP API** — 启用认证后所有路径都需要 Basic Auth。
 
@@ -71,3 +67,4 @@ wols -hwaddr AA-BB-CC-DD-EE-FF
 
 - `EnableWols` 和 `EnableWebs` 至少要启用一个，否则 wols 直接退出。
 - 启用认证时，用户名和密码都必须非空。
+- WOL 转发服务监听所有网卡；网页服务绑定到 `[Webs] WebsAddr`（默认本机回环）。Basic Auth 走明文 HTTP，应只部署在可信网络内，并替换默认的 `admin` / `admin`。

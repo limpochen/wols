@@ -2,14 +2,9 @@
 
 Wake-On-LAN tool for the local network. It relays WOL magic packets and serves a small web page for sending them.
 
+Run it on an always-on host in the same broadcast domain as the machines to wake. It takes magic packets on UDP `WolsPort` and re-broadcasts them locally; the web page is the other way to send one.
+
 [中文说明](docs/README.zh-CN.md)
-
-## Build
-
-Go 1.20 or newer.
-
-- Windows: run `build-win.bat`, output `build\wols.exe`
-- Linux: run `build-linux.bat`, output `build/wols`
 
 ## Usage
 
@@ -48,6 +43,7 @@ On first run wols writes `<home>/<program name>.toml` from a built-in sample, th
 | `[Wols] EnableWols` | true | Enable the WOL relay. |
 | `[Wols] WolsPort` | 12307 | UDP port the relay listens on. |
 | `[Webs] EnableWebs` | true | Enable the web service. |
+| `[Webs] WebsAddr` | 127.0.0.1 | Address the web service binds to. Use `0.0.0.0` to listen on all interfaces. |
 | `[Webs] WebsPort` | 7077 | TCP port the web service listens on. |
 
 Paths may use `/` or `\\`. The generated sample enables authentication with `admin` / `admin`; the password is hashed on first load.
@@ -56,7 +52,7 @@ Paths may use `/` or `\\`. The generated sample enables authentication with `adm
 
 **WOL relay** — listens on `WolsPort`. An incoming magic packet is re-broadcast through every IPv4 interface to `BroadcastPort`, `BroadcastCycle` times. The same MAC within 500 ms is ignored.
 
-**Web service** — open `http://127.0.0.1:<WebsPort>/`. Type a MAC and press Send to wake the machine. The last 255 addresses are kept with send count and description.
+**Web service** — open `http://<host>:<WebsPort>/`. Type a MAC and press Send to wake the machine. The last 255 addresses are kept with send count and description.
 
 **HTTP API** — all paths require Basic Auth when enabled.
 
@@ -71,3 +67,4 @@ Paths may use `/` or `\\`. The generated sample enables authentication with `adm
 
 - At least one of `EnableWols` and `EnableWebs` must be true, otherwise wols exits.
 - With authentication enabled, both username and password must be non-empty.
+- The WOL relay listens on all interfaces; the web service binds to `[Webs] WebsAddr` (loopback by default). Because Basic Auth goes over plain HTTP, keep wols inside a trusted network and replace the default `admin` / `admin`.
