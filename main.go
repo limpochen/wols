@@ -81,6 +81,13 @@ func main() {
 		case status := <-chWebs:
 			if status == "ok" {
 				llog.Info("WEB Server listen on port:" + strconv.Itoa(config.Cfg.Webs.WebsPort))
+				// The server is listening only now, so the page is guaranteed to
+				// be reachable when the browser is opened.
+				if !config.NoBrowser {
+					if err := webs.OpenBrowser(); err != nil {
+						llog.Warn("Failed to open browser: " + err.Error())
+					}
+				}
 			}
 			if status == "error" || status == "shutdown" {
 				llog.Error("interrupt by Webs: " + status)

@@ -7,14 +7,16 @@ import (
 )
 
 var (
-	HWAddr   string
-	HomePath string
+	HWAddr    string
+	HomePath  string
+	NoBrowser bool
 )
 
 func init() {
 
 	flag.StringVar(&HWAddr, "hwaddr", "", "MAC to be broadcast")
 	flag.StringVar(&HomePath, "home", "", "Config file path")
+	flag.BoolVar(&NoBrowser, "nobrowser", false, "Do not open the default browser on startup")
 
 	flag.Parse()
 }
