@@ -1,5 +1,4 @@
-wols
-wols.toml
+build/
 *.exe
 *.tar
 *.gz
