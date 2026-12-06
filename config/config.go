@@ -9,6 +9,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"wols/llog"
 
 	"github.com/GuanceCloud/toml"
 )
@@ -16,39 +17,19 @@ import (
 //go:embed sample.toml
 var sampleToml []byte
 
-const (
-	LvlDebug = iota + 1
-	LvlInfo
-	LvlWarn
-	LvlError
-	LvlPanic
-	LvlFetal
-)
-
 type config struct {
 	BroadcastPort  int    //default: 7
 	BroadcastCycle int    //default: 3
 	RecentsFile    string //default:
-	Auth           struct {
-		Authentication bool
-		Username       string
-		Password       string
-	}
-	Llog struct {
-		EnableLog bool   //default: true
-		LogFile   string //default:
-		LogLevel  int    //default: info
-	}
-	Wols struct {
+	Auth           auth
+	Llog           llog.Llog
+	Wols           struct {
 		EnableWols bool //default: trur
 		WolsPort   int  //default: 12307
 	}
 	Webs struct {
 		EnableWebs bool //default: true
 		WebsPort   int  //default: 7077
-		EnableTls  bool
-		CertFile   string
-		KeyFile    string
 	}
 }
 
@@ -60,11 +41,6 @@ var (
 	ConfigFile string //default:
 )
 
-var (
-	HttpPort  int
-	HttpsPort int
-)
-
 func init() {
 	ExecPath, _ = os.Executable()
 	ExecPath, _ = filepath.EvalSymlinks(ExecPath)
@@ -72,7 +48,7 @@ func init() {
 	ExecPath = strings.ReplaceAll(filepath.Dir(ExecPath), "\\", "/")
 }
 
-func Load() error {
+func (c *config) Load() error {
 	var isChange = false
 
 	ConfigFile = path.Join(HomePath, BaseName+".toml")
@@ -84,29 +60,29 @@ func Load() error {
 		}
 	}
 
-	md, err := toml.DecodeFile(ConfigFile, &Cfg)
+	md, err := toml.DecodeFile(ConfigFile, &c)
 	if err != nil {
 		return err
 	}
 
 	if !md.IsDefined("BroadcastPort") {
-		Cfg.BroadcastPort = 7
+		c.BroadcastPort = 7
 	}
 	if !md.IsDefined("BroadcastCycle") {
-		Cfg.BroadcastCycle = 3
+		c.BroadcastCycle = 3
 	}
-	if !md.IsDefined("RecentsFile") || Cfg.RecentsFile == "" {
-		Cfg.RecentsFile = path.Join(HomePath, BaseName+".recent")
+	if !md.IsDefined("RecentsFile") || c.RecentsFile == "" {
+		c.RecentsFile = path.Join(HomePath, BaseName+".recent")
 	}
 
 	if !md.IsDefined("Auth", "Authentication") {
 		println("Authentication")
-		Cfg.Auth.Authentication = false
+		c.Auth.Authentication = false
 	}
-	if Cfg.Auth.Authentication {
-		if Cfg.Auth.Username != "" && Cfg.Auth.Password != "" {
-			if !isBcryptHash(Cfg.Auth.Password) {
-				Cfg.Auth.Password = encodePassword(Cfg.Auth.Password)
+	if c.Auth.Authentication {
+		if c.Auth.Username != "" && c.Auth.Password != "" {
+			if !c.Auth.isBcryptHash() {
+				c.Auth.Password = c.Auth.encodePassword()
 				isChange = true
 			}
 		} else {
@@ -115,44 +91,27 @@ func Load() error {
 	}
 
 	if !md.IsDefined("Llog", "EnableLog") {
-		Cfg.Llog.EnableLog = true
+		c.Llog.EnableLog = true
 	}
-	if !md.IsDefined("Llog", "LogFile") || Cfg.Llog.LogFile == "" {
-		Cfg.Llog.LogFile = path.Join(HomePath, BaseName+".log")
+	if !md.IsDefined("Llog", "LogFile") || c.Llog.LogFile == "" {
+		c.Llog.LogFile = path.Join(HomePath, BaseName+".log")
 	}
 	if !md.IsDefined("Llog", "LogLevel") {
-		Cfg.Llog.LogLevel = LvlInfo
+		c.Llog.LogLevel = llog.LvlInfo
 	}
 
 	if !md.IsDefined("Wols", "EnableWols") {
-		Cfg.Wols.EnableWols = true
+		c.Wols.EnableWols = true
 	}
 	if !md.IsDefined("Wols", "WolsPort") {
-		Cfg.Wols.WolsPort = 12307
+		c.Wols.WolsPort = 12307
 	}
 
 	if !md.IsDefined("Webs", "EnableWebs") {
-		Cfg.Webs.EnableWebs = true
+		c.Webs.EnableWebs = true
 	}
 	if !md.IsDefined("Webs", "WebsPort") {
-		Cfg.Webs.WebsPort = 7077
-	}
-
-	if !md.IsDefined("Webs", "EnableTls") {
-		Cfg.Webs.EnableTls = false
-	}
-	if Cfg.Webs.EnableTls {
-		if Cfg.Webs.CertFile == "" || Cfg.Webs.KeyFile == "" {
-			return errors.New("please specify the certificate and key file")
-		}
-		_, err := os.Lstat(Cfg.Webs.CertFile)
-		if errors.Is(err, fs.ErrNotExist) {
-			return fmt.Errorf("file not exist: %v", Cfg.Webs.CertFile)
-		}
-		_, err = os.Lstat(Cfg.Webs.KeyFile)
-		if errors.Is(err, fs.ErrNotExist) {
-			return fmt.Errorf("file not exist: %v", Cfg.Webs.KeyFile)
-		}
+		c.Webs.WebsPort = 7077
 	}
 
 	if isChange {
@@ -160,7 +119,7 @@ func Load() error {
 		if err != nil {
 			return err
 		}
-		toml.NewEncoder(cf).EncodeWithComments(Cfg, md)
+		toml.NewEncoder(cf).EncodeWithComments(c, md)
 		cf.Close()
 	}
 

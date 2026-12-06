@@ -83,9 +83,9 @@ div.line {
   height: 1px;
   background-color: dimgray;
 }
-
 /* End Tips*/
 
+/* Start Icons */
 .icon-send,
 .icon-remove,
 .icon-noremove {
@@ -101,6 +101,7 @@ div.line {
   font-size: 16px;
   color:limegreen;
 }
+/* End Icons */
 
 /* Start Inputs*/
 input[type="text"] {
@@ -270,11 +271,6 @@ tr.even {
   background-color: #fafafa;
 }
 
-td.mac {
-  text-align: center;
-  font-family: 'Courier New', Courier, monospace;
-}
-
 td.desc {
   text-align: left;
   width: 240px;
@@ -301,3 +297,8 @@ footer {
   margin: 20px;
 }
 /* End Main body */
+
+td.mac {
+  text-align: center;
+  font-family: 'Courier New', Courier, monospace;
+}

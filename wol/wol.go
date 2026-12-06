@@ -10,6 +10,7 @@ import (
 )
 
 func WOLServ(ch chan string) {
+
 	//设置UDP监听地址
 	addr, err := net.ResolveUDPAddr("udp", fmt.Sprintf(":%d", config.Cfg.Wols.WolsPort))
 	if err != nil {
@@ -17,6 +18,7 @@ func WOLServ(ch chan string) {
 		ch <- "error"
 		return
 	}
+
 	//开始UDP监听
 	conn, err := net.ListenUDP("udp", addr)
 	if err != nil {

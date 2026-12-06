@@ -11,28 +11,42 @@ function randMac() {
     $("#input-mac").val(rmac)
 }
 
+function sendMacNew (mac) {
+    var regExp17 = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
+    var regExp12 = /^([0-9A-Fa-f]{12})$/
+
+    var macDesc = "Sented from WEB";
+    if (!regExp12.test(mac) && !regExp17.test(mac)) {
+        tips.Notify("Bad Address", `"${mac}" Not a IEEE 802 MAC-48 address`, err);
+        return;
+    }
+    recents.SendMac(mac, macDesc);
+}
+
 // Start here:
 $(document).ready(function () {
     $("#input_mac").focus();
 
     tips.Create();
     recents.Load();
-    //$("#new-send form").append('<button id="button-rand" type="button" onclick="randMac()">rand...</button>');
+    $("#new-send form").append('<button id="button-rand" type="button" onclick="randMac()">rand...</button>');
 
     $("#main-send").on("click", () => {
-        if ($.trim($("#input-mac").val()) == "") {
+        newMAC = $("#input-mac").val().trim()
+        if (newMAC == "") {
             return;
         }
-        recents.sendMacNew();
+        sendMacNew(newMAC);
     })
 
     $("#input-mac").on("keydown", (event) => {
-        if ($.trim($("#input-mac").val()) == "") {
-            return;
-        }
 
         if (event.key == "Enter") {
-            recents.sendMacNew();
+            newMAC = $("#input-mac").val().trim()
+            if (newMAC == "") {
+                return;
+            }
+            sendMacNew(newMAC);
         }
     })
 

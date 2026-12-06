@@ -15,17 +15,14 @@ import (
 	"wols/wol"
 )
 
-var c chan os.Signal
-
 func main() {
-	//fmt.Print("wols (Wake-On-Lan Integrated service tool)  Copyright(C) 2023  limpo@live.com\n\n")
 	err := config.Usage()
 	if err != nil {
 		fmt.Println(err)
 		return
 	}
 
-	if err = config.Load(); err != nil {
+	if err = config.Cfg.Load(); err != nil {
 		fmt.Fprintf(os.Stderr, "Error loading configuration: %v\n", err)
 		return
 	}
@@ -40,12 +37,14 @@ func main() {
 		return
 	}
 
-	if !config.Cfg.Wols.EnableWols || !config.Cfg.Webs.EnableWebs {
+	if !config.Cfg.Wols.EnableWols && !config.Cfg.Webs.EnableWebs {
 		fmt.Fprintln(os.Stderr, "No services are enabled, Modify the configuration file to enable it.")
 		return
 	}
 
-	if err = llog.LevelLog(config.LvlInfo, "WOLS started."); err != nil {
+	llog.InitLlog(config.Cfg.Llog)
+
+	if err = config.Cfg.Llog.LevelLog(llog.LvlInfo, "WOLS started."); err != nil {
 		fmt.Println("Log to file:", err)
 		return
 	}
@@ -55,12 +54,10 @@ func main() {
 		llog.Debug(err.Error())
 	}
 
-	config.HttpPort = config.Cfg.Webs.WebsPort + 10
-	config.HttpsPort = config.Cfg.Webs.WebsPort + 20
-
+	c := make(chan os.Signal, 1)
+	signal.Notify(c, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
 	chWols := make(chan string)
 	chWebs := make(chan string)
-	chProxy := make(chan string)
 
 	if config.Cfg.Wols.EnableWols {
 		go wol.WOLServ(chWols)
@@ -70,13 +67,6 @@ func main() {
 		go webs.WEBServ(chWebs)
 	}
 
-	//if !config.NoScan {
-	//	go list.ScanLAN()
-	//}
-
-	c = make(chan os.Signal, 1)
-	signal.Notify(c, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)
-
 	for {
 		interrupt := false
 		select {
@@ -85,6 +75,7 @@ func main() {
 				llog.Info("WOL Server listen on port:" + strconv.Itoa(config.Cfg.Wols.WolsPort))
 			}
 			if status == "error" {
+				llog.Error("interrupt by Wols: " + status)
 				interrupt = true
 			}
 		case status := <-chWebs:
@@ -92,10 +83,7 @@ func main() {
 				llog.Info("WEB Server listen on port:" + strconv.Itoa(config.Cfg.Webs.WebsPort))
 			}
 			if status == "error" || status == "shutdown" {
-				interrupt = true
-			}
-		case status := <-chProxy:
-			if status == "error" {
+				llog.Error("interrupt by Webs: " + status)
 				interrupt = true
 			}
 

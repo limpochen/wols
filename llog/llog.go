@@ -4,12 +4,32 @@ import (
 	"io"
 	"log"
 	"os"
-	"wols/config"
 )
 
-func LevelLog(level int, logString string) error {
-	if config.Cfg.Llog.EnableLog {
-		logFile, err := os.OpenFile(config.Cfg.Llog.LogFile, os.O_CREATE|os.O_APPEND|os.O_RDWR, 0644)
+const (
+	LvlDebug = iota + 1
+	LvlInfo
+	LvlWarn
+	LvlError
+	LvlPanic
+	LvlFetal
+)
+
+type Llog struct {
+	EnableLog bool   //default: true
+	LogFile   string //default:
+	LogLevel  int    //default: info
+}
+
+var ll Llog
+
+func InitLlog(l Llog) {
+	ll = l
+}
+
+func (l *Llog) LevelLog(level int, logString string) error {
+	if l.EnableLog {
+		logFile, err := os.OpenFile(l.LogFile, os.O_CREATE|os.O_APPEND|os.O_RDWR, 0644)
 		if err != nil {
 			return err
 		}
@@ -17,43 +37,43 @@ func LevelLog(level int, logString string) error {
 		defer logFile.Close()
 	}
 
-	l := []string{"DEBUG", "INFO", "WARN", "ERROR", "PANIC", "FETAL"}
-	log.Printf("[%v] %v\n", l[level-1], logString)
+	lvl := []string{"DEBUG", "INFO", "WARN", "ERROR", "PANIC", "FETAL"}
+	log.Printf("[%v] %v\n", lvl[level-1], logString)
 	return nil
 }
 
 func Debug(String string) {
-	if config.Cfg.Llog.LogLevel <= config.LvlDebug {
-		LevelLog(config.LvlDebug, String)
+	if ll.LogLevel <= LvlDebug {
+		ll.LevelLog(LvlDebug, String)
 	}
 }
 
 func Info(String string) {
-	if config.Cfg.Llog.LogLevel <= config.LvlInfo {
-		LevelLog(config.LvlInfo, String)
+	if ll.LogLevel <= LvlInfo {
+		ll.LevelLog(LvlInfo, String)
 	}
 }
 
 func Warn(String string) {
-	if config.Cfg.Llog.LogLevel <= config.LvlWarn {
-		LevelLog(config.LvlWarn, String)
+	if ll.LogLevel <= LvlWarn {
+		ll.LevelLog(LvlWarn, String)
 	}
 }
 
 func Error(String string) {
-	if config.Cfg.Llog.LogLevel <= config.LvlError {
-		LevelLog(config.LvlError, String)
+	if ll.LogLevel <= LvlError {
+		ll.LevelLog(LvlError, String)
 	}
 }
 
 func Panic(String string) {
-	if config.Cfg.Llog.LogLevel <= config.LvlPanic {
-		LevelLog(config.LvlPanic, String)
+	if ll.LogLevel <= LvlPanic {
+		ll.LevelLog(LvlPanic, String)
 	}
 }
 
 func Fetal(String string) {
-	if config.Cfg.Llog.LogLevel <= config.LvlFetal {
-		LevelLog(config.LvlFetal, String)
+	if ll.LogLevel <= LvlFetal {
+		ll.LevelLog(LvlFetal, String)
 	}
 }

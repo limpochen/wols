@@ -43,12 +43,3 @@ EnableWebs = true
 
 # WEB service port(Default: 7707)
 WebsPort = 7077
-
-# Use HTTP Secure SSL/TSL (https://...) 
-EnableTls = false
-
-# Certificate Authority file
-CertFile = ""
-
-# Private key file
-KeyFile = ""

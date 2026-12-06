@@ -48,6 +48,14 @@ var recents = {
     recentHead: function (idx, mac, count, last, desc, op) {
         return `<table>
                     <caption><h4>Recents:</h4></caption>
+                    <colgroup>
+                        <col id="idxCol">
+                        <col id="macCol">
+                        <col id="countCol">
+                        <col id="lastCol">
+                        <col id="descCol">
+                        <col id="opCol">
+                    </colgroup>
                     <thead>
                         <tr>
                             <th>${idx}</th>
@@ -135,17 +143,6 @@ var recents = {
         $(`#tr-${idx}`).removeClass("preremove");
     },
 
-    sendMacNew: function () {
-        var regExp = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
-        var mac = $("#input-mac").val();
-        var macDesc = "Sented from WEB";
-        if (!regExp.test(mac)) {
-            tips.Notify("Bad Address", `"${mac}" Not a IEEE 802 MAC-48 address`, err);
-            return;
-        }
-        recents.SendMac(mac, macDesc);
-    },
-
     SendMac: function (mac, macDesc) {
         var obj = { mac: mac, desc: macDesc };
 
@@ -175,7 +172,7 @@ var recents = {
 
     SaveDesc: function (idx) {
         var mac = $(`#tr-${idx} .mac`).html()
-        var desc = $.trim($(`#newdesc-${idx}`).val())
+        var desc = $(`#newdesc-${idx}`).val().trim()
         if (desc == $(`#spandesc-${idx}`).text() || desc == ""){
             recents.CancelDesc(idx);
             return;    

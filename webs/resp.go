@@ -15,6 +15,7 @@ import (
 
 //go:embed static
 var webFS embed.FS
+
 var emb = true
 
 type responseStates struct {
