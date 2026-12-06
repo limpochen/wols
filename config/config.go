@@ -28,8 +28,9 @@ type config struct {
 		WolsPort   int  //default: 12307
 	}
 	Webs struct {
-		EnableWebs bool //default: true
-		WebsPort   int  //default: 7077
+		EnableWebs bool   //default: true
+		WebsAddr   string //default: 127.0.0.1
+		WebsPort   int    //default: 7077
 	}
 }
 
@@ -109,6 +110,9 @@ func (c *config) Load() error {
 
 	if !md.IsDefined("Webs", "EnableWebs") {
 		c.Webs.EnableWebs = true
+	}
+	if !md.IsDefined("Webs", "WebsAddr") || c.Webs.WebsAddr == "" {
+		c.Webs.WebsAddr = "127.0.0.1"
 	}
 	if !md.IsDefined("Webs", "WebsPort") {
 		c.Webs.WebsPort = 7077

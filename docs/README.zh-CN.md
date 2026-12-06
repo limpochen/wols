@@ -52,7 +52,7 @@ wols -hwaddr AA-BB-CC-DD-EE-FF
 
 **WOL 转发** — 监听 `WolsPort`。收到魔术包后，通过每个 IPv4 网卡向 `BroadcastPort` 广播 `BroadcastCycle` 次。500 毫秒内重复的同一 MAC 会被忽略。
 
-**网页服务** — 打开 `http://<主机>:<WebsPort>/`，输入 MAC 点 Send 即可唤醒。最近列表保留 255 个地址，带发送次数和备注。
+**网页服务** — 打开 `http://127.0.0.1:<WebsPort>/`；如需其他设备访问，把 `WebsAddr` 设为 `0.0.0.0`。输入 MAC 点 Send 即可唤醒。最近列表保留 255 个地址，带发送次数和备注。
 
 **HTTP API** — 启用认证后所有路径都需要 Basic Auth。
 

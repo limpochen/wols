@@ -52,7 +52,7 @@ Paths may use `/` or `\\`. The generated sample enables authentication with `adm
 
 **WOL relay** — listens on `WolsPort`. An incoming magic packet is re-broadcast through every IPv4 interface to `BroadcastPort`, `BroadcastCycle` times. The same MAC within 500 ms is ignored.
 
-**Web service** — open `http://<host>:<WebsPort>/`. Type a MAC and press Send to wake the machine. The last 255 addresses are kept with send count and description.
+**Web service** — open `http://127.0.0.1:<WebsPort>/`. Set `WebsAddr` to `0.0.0.0` to reach it from other devices. Type a MAC and press Send to wake the machine. The last 255 addresses are kept with send count and description.
 
 **HTTP API** — all paths require Basic Auth when enabled.
 

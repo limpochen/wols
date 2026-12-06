@@ -1,9 +1,9 @@
 package webs
 
 import (
-	"fmt"
 	"net"
 	"net/http"
+	"strconv"
 	"wols/config"
 	"wols/llog"
 )
@@ -19,7 +19,7 @@ func WEBServ(ch chan string) {
 	mux.HandleFunc("/recents", basicAuth(putJson))
 	mux.HandleFunc("/", basicAuth(respStatic))
 
-	srv.Addr = fmt.Sprintf(":%d", config.Cfg.Webs.WebsPort)
+	srv.Addr = net.JoinHostPort(config.Cfg.Webs.WebsAddr, strconv.Itoa(config.Cfg.Webs.WebsPort))
 	srv.Handler = mux
 
 	if ln, err = net.Listen("tcp", srv.Addr); err != nil {

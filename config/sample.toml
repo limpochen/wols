@@ -41,5 +41,9 @@ WolsPort = 12307
 # Enable WEB services(Default: true)
 EnableWebs = true
 
+# WEB service listen address(Default: 127.0.0.1)
+# Use "0.0.0.0" to listen on all interfaces
+WebsAddr = "127.0.0.1"
+
 # WEB service port(Default: 7707)
 WebsPort = 7077

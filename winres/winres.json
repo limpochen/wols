@@ -13,22 +13,22 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "0.5.1.0",
-          "product_version": "0.5.1.0"
+          "file_version": "0.5.2.0",
+          "product_version": "0.5.2.0"
         },
         "info": {
           "0409": {
             "Comments": "",
             "CompanyName": "",
             "FileDescription": "Wake-On-Lan Integrated service tool",
-            "FileVersion": "0.5.1",
+            "FileVersion": "0.5.2",
             "InternalName": "wols",
             "LegalCopyright": "Copyright (C) 2023 limpo@live.com",
             "LegalTrademarks": "Limpo",
             "OriginalFilename": "wols.exe",
             "PrivateBuild": "20230801",
             "ProductName": "ShutMe Helper",
-            "ProductVersion": "v0.5.1",
+            "ProductVersion": "v0.5.2",
             "SpecialBuild": "20230801"
           }
         }
